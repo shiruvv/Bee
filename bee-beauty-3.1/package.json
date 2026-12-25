@@ -1,0 +1,33 @@
+{
+  "name": "bee-beauty-3.1",
+  "version": "3.1.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler dev --ip 127.0.0.1 --port 8787",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "db:local": "wrangler d1 migrations apply bee-beauty --local",
+    "db:remote": "wrangler d1 migrations apply bee-beauty --remote",
+    "test": "node --test tests/*.test.mjs && python3 tests/schema_test.py",
+    "dev:astro": "astro dev"
+  },
+  "dependencies": {
+    "astro": "5.16.0",
+    "@astrojs/cloudflare": "12.6.10",
+    "@astrojs/react": "4.4.2",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0",
+    "typescript": "^5.9.3",
+    "@cloudflare/workers-types": "^4.20251125.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  }
+}

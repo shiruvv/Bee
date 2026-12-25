@@ -1,0 +1,8 @@
+# Local development only. Set new unique 16+ character secrets before public deployment.
+ADMIN_PASSWORD=Diversity@123
+STAFF_PASSWORD=BeeStaff@1234
+WA_TOKEN=
+WA_APP_SECRET=
+WA_VERIFY_TOKEN=
+IG_TOKEN_1=
+IG_TOKEN_2=

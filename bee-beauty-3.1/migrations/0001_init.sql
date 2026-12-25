@@ -1,0 +1,15 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE config(key TEXT PRIMARY KEY,value TEXT NOT NULL CHECK(json_valid(value)));
+CREATE TABLE records(kind TEXT NOT NULL,id TEXT NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)),created TEXT NOT NULL,PRIMARY KEY(kind,id));
+CREATE INDEX records_kind_created ON records(kind,created);
+CREATE UNIQUE INDEX customer_phone ON records(json_extract(data,'$.phone')) WHERE kind='customers';
+CREATE UNIQUE INDEX service_slug ON records(json_extract(data,'$.slug')) WHERE kind='services';
+CREATE UNIQUE INDEX invoice_token ON records(json_extract(data,'$.token')) WHERE kind='invoices';
+CREATE TABLE slots(appointment_id TEXT NOT NULL,staff_id TEXT NOT NULL,slot TEXT NOT NULL,PRIMARY KEY(staff_id,slot));
+CREATE TABLE sessions(hash TEXT PRIMARY KEY,role TEXT NOT NULL,csrf TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE limits(key TEXT PRIMARY KEY,n INTEGER NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT NOT NULL,action TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE messages(id TEXT PRIMARY KEY,campaign_id TEXT NOT NULL,customer_id TEXT NOT NULL,phone TEXT NOT NULL,status TEXT NOT NULL,provider_id TEXT,error TEXT,updated TEXT NOT NULL,UNIQUE(campaign_id,customer_id));
+CREATE INDEX messages_status ON messages(status);
+CREATE TABLE media(key TEXT PRIMARY KEY,mime TEXT NOT NULL,created TEXT NOT NULL);
+INSERT INTO config VALUES ('business','{}');

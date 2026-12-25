@@ -1,0 +1,1 @@
+export function GET(c){const origin=c.locals.runtime.env.PUBLIC_ORIGIN||c.url.origin;return new Response('User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: '+new URL('/sitemap.xml',origin).href+'\n',{headers:{'Content-Type':'text/plain'}})}

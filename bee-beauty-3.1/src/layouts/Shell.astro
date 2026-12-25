@@ -1,0 +1,51 @@
+---
+import {words,themeStyle} from '../lib/site.mjs';
+const {s,title,description,lang='en',privatePage=false,service=null,socialImage='',canonicalPath=Astro.url.pathname}=Astro.props;
+const origin=Astro.locals.runtime.env.PUBLIC_ORIGIN||Astro.url.origin,canonical=new URL(canonicalPath,origin).href,ta=lang==='ta',prefix=ta?'/ta':'',w=words(s,lang);
+const altPath=ta?canonicalPath.replace(/^\/ta(?=\/|$)/,'')||'/':'/ta'+(canonicalPath==='/'?'':canonicalPath);
+const wa='https://wa.me/'+s.whatsapp+'?text='+encodeURIComponent('Hello Bee Beauty! I would like to know about your services.');
+const nav=s.navigation||[];
+const structured={'@context':'https://schema.org','@type':'BeautySalon',name:s.name+' '+s.subtitle,url:origin,telephone:'+'+s.phone,email:s.email||undefined,founder:s.founder?{'@type':'Person',name:s.founder}:undefined,address:{'@type':'PostalAddress',streetAddress:s.address,addressLocality:'Gudiyatham',addressRegion:'Tamil Nadu',postalCode:'632602',addressCountry:'IN'},logo:new URL(s.logo,origin).href,image:new URL(s.images.hero,origin).href,sameAs:[s.instagram,s.instagram2,s.facebook,s.google_business].filter(Boolean),hasMap:s.map||undefined,openingHoursSpecification:{'@type':'OpeningHoursSpecification',dayOfWeek:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].filter((_,i)=>!s.closed_days.includes(i)),opens:s.open,closes:s.close}};
+const schemaText=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+const socials=[{name:'Instagram · Prema',url:s.instagram},{name:'Instagram · Bee Beauty',url:s.instagram2},{name:'Facebook',url:s.facebook},{name:'Google Business',url:s.google_business}].filter(x=>x.url);
+---
+<!doctype html>
+<html lang={lang} style={themeStyle(s.theme,'dark-')+';'+themeStyle(s.light_theme,'light-')} data-default-theme={s.theme_mode||'system'} data-motion={s.theme.motion}>
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title}</title><meta name="description" content={description}/><meta name="theme-color" content={s.theme.background}/><script is:inline>try{const r=document.documentElement,m=localStorage.getItem("bb-theme")||r.dataset.defaultTheme||"system";r.dataset.theme=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;}catch{}</script>
+<link rel="icon" href={s.favicon}/>{s.favicon==='/photos/favicon.ico' && <link rel="icon" type="image/png" sizes="32x32" href="/photos/icon-32.png"/>}<link rel="apple-touch-icon" href="/photos/icon-180.png"/><link rel="manifest" href="/manifest.webmanifest"/><link rel="stylesheet" href="/style.css"/>
+{privatePage?<meta name="robots" content="noindex,nofollow"/>:<>
+<link rel="canonical" href={canonical}/><link rel="alternate" hreflang={lang} href={canonical}/><link rel="alternate" hreflang={ta?'en':'ta'} href={new URL(altPath,origin).href}/><link rel="alternate" hreflang="x-default" href={new URL(ta?altPath:canonicalPath,origin).href}/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:image" content={new URL(socialImage||s.images.hero,origin).href}/><meta property="og:url" content={canonical}/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/>
+{s.search_console&&<meta name="google-site-verification" content={s.search_console}/>}
+<script type="application/ld+json" set:html={schemaText(structured)}/>{service&&<script type="application/ld+json" set:html={schemaText({'@context':'https://schema.org','@type':'Service',name:service.name,description:service.description||undefined,provider:structured,url:canonical})}/>}
+</>}
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href={prefix||'/'}><img src={s.logo} alt="" width="64" height="64"/><span>{s.name}<small>{s.subtitle}</small></span></a>
+<button type="button" class="mobile-nav-toggle" id="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle menu">☰</button>
+<nav id="main-nav" aria-label="Main navigation"><a href={prefix||'/'} aria-current={canonicalPath===(prefix||'/')?'page':undefined}>{w('nav','home')}</a>{nav.map(k=><a href={prefix+'/'+k} aria-current={canonicalPath===prefix+'/'+k?'page':undefined}>{w('nav',k)}</a>)}</nav>
+<div class="head-actions"><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch light or dark theme" title="Switch light or dark theme"><span aria-hidden="true" class="theme-sun">☀</span><span aria-hidden="true" class="theme-moon">☾</span></button><a href={altPath} class="language">{ta?'EN':'தமிழ்'}</a><a class="button primary small header-book" href={prefix+'/book'}>{w('nav','book')}</a></div>
+</header>
+{!privatePage&&s.promo_enabled&&s.sections.promo&&w('promo','title')&&<div class="promo-bar"><strong>{w('promo','title')}</strong><span>{w('promo','body')}</span><a href={prefix+'/book'}>{w('promo','button')} →</a><button id="dismiss-promo" type="button" aria-label="Dismiss">×</button></div>}
+<main id="main-content"><slot/></main>
+<footer class="site-footer"><div><a class="brand" href={prefix||'/'}><img src={s.logo} width="82" height="82" alt=""/><span>{s.name}<small>{s.subtitle}</small></span></a><p>{w('footer','tagline')}</p><p>{s.address}</p></div><div><h3>{w('footer','connect')}</h3><a href={'tel:+'+s.phone}>+{s.phone}</a>{s.phone2&&<a href={'tel:+'+s.phone2}>+{s.phone2}</a>}{s.email&&<a href={'mailto:'+s.email}>{s.email}</a>}{socials.map(x=><a href={x.url} target="_blank" rel="noopener">{x.name} ↗</a>)}</div><div><h3>{w('footer','explore')}</h3><a href={prefix+'/privacy'}>{w('nav','privacy')}</a><a href="/admin">{w('nav','admin')}</a><a href={s.map} target="_blank" rel="noopener">{w('contact','map')} ↗</a></div><div class="footer-bottom">© {new Date().getFullYear()} {s.name} · {w('footer','copyright')}</div></footer>
+<a class="whatsapp" href={wa} target="_blank" rel="noopener" aria-label={w('footer','whatsapp')}><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a9 9 0 0 1-13.3 8L3 21l1.5-4.7A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 5 3 8 8 8l1-2-3-1-1 1c-2-1-3-2-3-3l1-1-1-3Z"/></svg><span>WhatsApp</span></a>
+{!privatePage&&/^G-[A-Z0-9]+$/.test(s.analytics)&&<div id="analytics-choice" class="analytics-consent" data-id={s.analytics} hidden><p>Allow optional website analytics?</p><button id="analytics-yes">Accept</button> <button id="analytics-no">Decline</button></div>}
+<script>
+const root=document.documentElement,themeButton=document.querySelector('#theme-toggle'),media=matchMedia('(prefers-color-scheme: dark)');
+function savedTheme(){try{return localStorage.getItem('bb-theme')||root.dataset.defaultTheme||'system'}catch{return root.dataset.defaultTheme||'system'}}
+function applyTheme(mode:string){root.dataset.theme=mode==='system'?(media.matches?'dark':'light'):mode;themeButton?.setAttribute('aria-pressed',String(root.dataset.theme==='dark'));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',getComputedStyle(root).getPropertyValue('--background').trim())}
+applyTheme(savedTheme());themeButton?.addEventListener('click',()=>{let mode=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('bb-theme',mode)}catch{}applyTheme(mode)});const onPreference=()=>{if(savedTheme()==='system')applyTheme('system')};if(media.addEventListener)media.addEventListener('change',onPreference);else media.addListener(onPreference);
+const toggle=document.querySelector<HTMLButtonElement>('#nav-toggle'),nav=document.querySelector('#main-nav');toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav?.classList.toggle('open',open)});document.querySelector('#dismiss-promo')?.addEventListener('click',()=>document.querySelector('.promo-bar')?.remove());
+const consent=document.querySelector<HTMLElement>('#analytics-choice');if(consent){const id=consent.dataset.id;function enable(){if(!id)return;const w=window as any;w.dataLayer=w.dataLayer||[];w.gtag=function(){w.dataLayer.push(arguments)};w.gtag('js',new Date());w.gtag('config',id,{anonymize_ip:true});let el=document.createElement('script');el.async=true;el.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.append(el)}try{let allowed=localStorage.getItem('bb-analytics');if(allowed==='yes')enable();else if(allowed!=='no')consent.hidden=false;document.querySelector('#analytics-yes')?.addEventListener('click',()=>{localStorage.setItem('bb-analytics','yes');consent.hidden=true;enable()});document.querySelector('#analytics-no')?.addEventListener('click',()=>{localStorage.setItem('bb-analytics','no');consent.hidden=true})}catch{}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='off'){
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('[data-reveal]').forEach(el=>{el.classList.add('will-reveal');observer.observe(el)});
+}
+</script>
+</body>
+</html>

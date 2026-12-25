@@ -1,0 +1,41 @@
+{
+  "name": "bee-beauty",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-11-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bee-beauty",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bee-beauty-media"
+    }
+  ],
+  "vars": {
+    "PUBLIC_ORIGIN": "",
+    "WA_API_VERSION": "",
+    "WA_TEMPLATE": "",
+    "WA_LANGUAGE": "en",
+    "WA_PHONE_ID": "",
+    "IG_API_VERSION": "",
+    "IG_ACCOUNT_1": "",
+    "IG_ACCOUNT_2": ""
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
+}

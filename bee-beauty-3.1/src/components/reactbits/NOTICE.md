@@ -1,0 +1,1 @@
+SpotlightCard and StarBorder (JS/CSS) are used inside this application, not redistributed as a standalone library. Source: https://github.com/DavidHDev/react-bits (main; retrieved 2026-12-25). Copyright 2026 David Haz. See LICENSE.md. The wrapper BrandActions.jsx uses these components with user theme colors and disables the animated variants for reduced motion.
